@@ -1,0 +1,16 @@
+[Unit]
+Description=WhatsApp Bridge Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/whatsapp-bridge
+EnvironmentFile=/opt/whatsapp-bridge/.env
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target
