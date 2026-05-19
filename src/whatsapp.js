@@ -4,6 +4,7 @@ const qrcode = require('qrcode-terminal');
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const config = require('./config');
 const { sendInboundMessageWebhook } = require('./webhook');
+const { normalizeInboundEvent } = require('./event-normalizer');
 
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
@@ -139,27 +140,10 @@ class WhatsAppService {
         return;
       }
 
-      if (message.type !== 'chat') {
-        return;
-      }
-
       try {
         const chat = await message.getChat();
         const contact = await message.getContact();
-
-        const payload = {
-          messageId: message.id?._serialized || null,
-          chatId: message.from,
-          chatName: chat?.name || null,
-          sender: {
-            id: contact?.id?._serialized || message.author || message.from,
-            pushName: contact?.pushname || message._data?.notifyName || null,
-            number: contact?.number || null
-          },
-          body: message.body,
-          timestamp: message.timestamp,
-          type: message.type
-        };
+        const payload = await normalizeInboundEvent({ message, chat, contact });
 
         await sendInboundMessageWebhook(payload);
       } catch (error) {

@@ -110,25 +110,71 @@ Response:
 }
 ```
 
-## Webhook payload
+## Webhook payload (Phase 1 conversation context)
 
-Inbound messages from other people are POSTed to `WEBHOOK_URL`.
+Inbound events from other people are POSTed to `WEBHOOK_URL` as normalized conversation payloads.
 
 ```json
 {
-  "messageId": "false_15551234567@c.us_ABC123",
-  "chatId": "15551234567@c.us",
-  "chatName": "John",
-  "sender": {
-    "id": "15551234567@c.us",
-    "pushName": "John",
-    "number": "15551234567"
+  "eventId": "false_15551234567@c.us_ABC123:1710000000",
+  "eventType": "message",
+  "timestamp": "2024-03-09T16:00:00.000Z",
+  "timestampUnix": 1710000000,
+  "chat": {
+    "id": "120363000000000000@g.us",
+    "name": "Broker Ops",
+    "isGroup": true
   },
-  "body": "Hi",
-  "timestamp": 1710000000,
-  "type": "chat"
+  "message": {
+    "id": "false_15551234567@c.us_ABC123",
+    "kind": "text",
+    "text": "Confirmed for 3pm",
+    "caption": null
+  },
+  "sender": {
+    "waId": "15551234567@c.us",
+    "phone": "+15551234567",
+    "displayName": "John Broker",
+    "pushName": "John"
+  },
+  "replyContext": {
+    "isReply": true,
+    "quotedMessageId": "false_15550000000@c.us_XYZ987",
+    "quotedSenderWaId": "15550000000@c.us",
+    "quotedTextPreview": "Can we do 3pm?"
+  },
+  "reactionContext": {
+    "isReaction": false,
+    "emoji": null,
+    "targetMessageId": null,
+    "targetSenderWaId": null
+  },
+  "media": {
+    "hasMedia": false,
+    "mimeType": null,
+    "fileName": null,
+    "fileSize": null,
+    "durationMs": null
+  },
+  "threading": {
+    "threadKey": "120363000000000000@g.us:false_15550000000@c.us_XYZ987",
+    "parentMessageId": "false_15550000000@c.us_XYZ987"
+  },
+  "raw": {
+    "type": "chat",
+    "from": "120363000000000000@g.us",
+    "author": "15551234567@c.us",
+    "fromMe": false
+  }
 }
 ```
+
+Notes:
+
+- `eventType` is currently one of `message`, `reaction`, or `delete`.
+- `replyContext` links replies to quoted messages when available.
+- `reactionContext` carries emoji and target message linkage for reaction events.
+- `media` provides metadata for non-text messages without downloading media bodies.
 
 ## Deployment notes
 
